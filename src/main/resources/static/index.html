@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Setup Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="telaLogin" class="tela-login">
+    <div class="login-box">
+        <div class="login-logo">⚡</div>
+        <h1>NEXUS</h1>
+        <p class="login-sub">Setup Manager</p>
+        <div id="loginMsg" class="msg-erro" style="display:none"></div>
+        <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="loginEmail" placeholder="admin@nexus.com">
+        </div>
+        <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="loginSenha" placeholder="••••••••">
+        </div>
+        <button class="btn btn-purple btn-full" onclick="fazerLogin()">ENTRAR</button>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-logo">⚡</span>
+            <span class="sidebar-title">NEXUS</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Geral</div>
+            <button class="side-btn active" onclick="ir('dashboard',this)"><span class="side-icon">📊</span> Dashboard</button>
+            <div class="sidebar-section-label">Loja</div>
+            <button class="side-btn" onclick="ir('produtos',this)"><span class="side-icon">📦</span> Produtos</button>
+            <button class="side-btn" onclick="ir('setups',this)"><span class="side-icon">🎮</span> Setups</button>
+            <button class="side-btn" onclick="ir('vendas',this)"><span class="side-icon">🛒</span> Vendas</button>
+            <button class="side-btn" onclick="ir('clientes',this)"><span class="side-icon">👥</span> Clientes</button>
+            <button class="side-btn" id="navFornecedores" onclick="ir('fornecedores',this)" style="display:none"><span class="side-icon">🏭</span> Fornecedores</button>
+            <div class="sidebar-section-label" id="sectionAdmin" style="display:none">Administração</div>
+            <button class="side-btn" id="navUsuarios" onclick="ir('usuarios',this)" style="display:none"><span class="side-icon">⚙️</span> Usuários</button>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn btn-sm btn-ghost btn-full" onclick="logout()">Sair</button>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header>
+        <div class="header-left">
+            <span class="header-page-title" id="headerPageTitle">Dashboard</span>
+            <span id="headerRole" class="role-badge"></span>
+        </div>
+        <div class="header-right">
+            <span id="sessionTimer"></span>
+            <div class="header-user">
+                <div class="user-avatar" id="headerAvatar">U</div>
+                <span id="headerEmail"></span>
+            </div>
+        </div>
+      </header>
+
+
+    <main>
+
+        <!-- DASHBOARD -->
+        <section id="secDashboard">
+            <h2 class="sec-titulo">Dashboard</h2>
+            <div class="cards-grid">
+                <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-val" id="dProdutos">—</div><div class="stat-lbl">Produtos</div></div>
+                <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val" id="dClientes">—</div><div class="stat-lbl">Clientes</div></div>
+                <div class="stat-card"><div class="stat-icon">🏭</div><div class="stat-val" id="dFornecedores">—</div><div class="stat-lbl">Fornecedores</div></div>
+                <div class="stat-card"><div class="stat-icon">🛒</div><div class="stat-val" id="dVendas">—</div><div class="stat-lbl">Vendas</div></div>
+                <div class="stat-card destaque"><div class="stat-icon">💰</div><div class="stat-val" id="dFaturamento">—</div><div class="stat-lbl">Faturamento do Mês</div></div>
+                <div class="stat-card"><div class="stat-icon">🎮</div><div class="stat-val" id="dSetups">—</div><div class="stat-lbl">Setups</div></div>
+            </div>
+            <div class="dash-row">
+                <div class="card">
+                    <h3>Top 5 Produtos Mais Vendidos</h3>
+                    <div id="topProdutos"><p class="empty-txt">Nenhuma venda registrada.</p></div>
+                </div>
+                <div class="card">
+                    <h3>Estoque Crítico</h3>
+                    <div id="dashEstoqueBaixo"><p class="empty-txt">Carregando...</p></div>
+                    <h3 style="margin-top:18px">Sem Estoque</h3>
+                    <div id="dashSemEstoque"><p class="empty-txt">Carregando...</p></div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:0">
+                <h3>Faturamento Mensal</h3>
+                <div id="chartFaturamento" class="chart-wrap"></div>
+            </div>
+        </section>
+
+        <!-- PRODUTOS — STOCK MENU STYLE -->
+        <section id="secProdutos" style="display:none">
+            <div class="sec-header">
+                <h2 class="sec-titulo">Produtos</h2>
+                <button class="btn btn-purple" id="btnNovoProduto" onclick="toggleFormProduto()" style="display:none">+ Novo Produto</button>
+            </div>
+
+            <div class="card" id="formProdutoCard" style="display:none">
+                <h3 id="formProdutoTitulo">Novo Produto</h3>
+                <div class="form-grid-3">
+                    <div class="form-group"><label>Nome *</label><input type="text" id="pNome" placeholder="Ex.: Mouse Gamer"></div>
+                    <div class="form-group"><label>Marca</label><input type="text" id="pMarca" placeholder="Ex.: Logitech"></div>
+                    <div class="form-group"><label>Categoria *</label>
+                        <select id="pCategoria">
+                            <option value="">— Selecione —</option>
+                            <option value="Processador">Processador</option>
+                            <option value="Placa-mãe">Placa-mãe</option>
+                            <option value="Memória RAM">Memória RAM</option>
+                            <option value="Placa de Vídeo">Placa de Vídeo</option>
+                            <option value="Armazenamento">Armazenamento</option>
+                            <option value="Fonte">Fonte</option>
+                            <option value="Gabinete">Gabinete</option>
+                            <option value="Refrigeração">Refrigeração</option>
+                            <option value="Periféricos e Acessórios">Periféricos e Acessórios</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Preço (R$) *</label><input type="number" id="pPreco" min="0.01" step="0.01"></div>
+                    <div class="form-group"><label>Quantidade *</label><input type="number" id="pQtd" min="0"></div>
+                    <div class="form-group"><label>Fornecedor</label><select id="pFornecedor"><option value="">— Nenhum —</option></select></div>
+                    <div class="form-group col-span-2"><label>Descrição</label><input type="text" id="pDesc" placeholder="Descrição do produto"></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-purple" onclick="salvarProduto()">Salvar</button><button class="btn btn-ghost" onclick="limparProduto()">Limpar</button></div>
+            </div>
+
+            <div class="table-wrap">
+                <div class="table-toolbar">
+                    <div class="table-title">Lista de Produtos</div>
+                    <div class="table-actions">
+                        <div class="search-input-wrap">
+                            <span class="search-icon">🔎</span>
+                            <input type="text" id="buscaPNome" placeholder="Buscar por nome...">
+                        </div>
+                        <select id="buscaPCat" style="width:180px">
+                            <option value="">Todas as categorias</option>
+                            <option value="Processador">Processador</option>
+                            <option value="Placa-mãe">Placa-mãe</option>
+                            <option value="Memória RAM">Memória RAM</option>
+                            <option value="Placa de Vídeo">Placa de Vídeo</option>
+                            <option value="Armazenamento">Armazenamento</option>
+                            <option value="Fonte">Fonte</option>
+                            <option value="Gabinete">Gabinete</option>
+                            <option value="Refrigeração">Refrigeração</option>
+                            <option value="Periféricos e Acessórios">Periféricos e Acessórios</option>
+                        </select>
+                        <button class="btn btn-purple btn-sm" onclick="buscarProdutos()">Buscar</button>
+                        <button class="btn btn-ghost btn-sm" onclick="carregarProdutos()">Limpar</button>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>Id</th><th>Produto</th><th>Marca</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Situação</th><th id="thAcoesProd" style="display:none">Ação</th></tr></thead>
+                    <tbody id="tbProdutos"><tr><td colspan="8" class="empty-td">Carregando...</td></tr></tbody>
+                </table>
+                <div class="paginacao" id="pagProdutos"></div>
+            </div>
+        </section>
+
+        <!-- SETUPS -->
+        <section id="secSetups" style="display:none">
+            <div class="sec-header">
+                <h2 class="sec-titulo">Setups Gamer</h2>
+                <button class="btn btn-purple" id="btnNovoSetup" onclick="toggleFormSetup()" style="display:none">+ Novo Setup</button>
+            </div>
+            <div class="card" id="formSetupCard" style="display:none">
+                <h3 id="formSetupTitulo">Montar Setup</h3>
+                <div class="form-grid" style="margin-bottom:14px">
+                    <div class="form-group"><label>Nome *</label><input type="text" id="sNome" placeholder="Ex.: Setup Gamer Gold"></div>
+                    <div class="form-group"><label>Categoria</label><input type="text" id="sCat" placeholder="Ex.: Gold, Silver, Bronze"></div>
+                    <div class="form-group col-span-2"><label>Descrição</label><input type="text" id="sDesc" placeholder="Descrição do setup"></div>
+                </div>
+
+                <!-- MONTE O SETUP -->
+                <div class="pc-cat-bar" id="setupCatBar"></div>
+                <div class="pc-search">
+                    <div class="search-input-wrap">
+                        <span class="search-icon">🔎</span>
+                        <input type="text" id="setupBusca" placeholder="Buscar produto por nome..." oninput="renderSetupProdutos()">
+                    </div>
+                </div>
+
+                <div class="pc-builder">
+                    <div class="pc-prod-grid" id="setupProdGrid"></div>
+
+                    <div class="pc-cart">
+                        <h3>🎮 Itens do Setup</h3>
+                        <div id="setupCartItems"><p class="pc-cart-empty">Nenhum produto selecionado</p></div>
+                        <div class="pc-cart-total"><span>Total</span><span id="setupPrecoTotal">R$ 0,00</span></div>
+                        <div class="form-actions"><button class="btn btn-purple btn-full" onclick="salvarSetup()">Salvar Setup</button></div>
+                    </div>
+                </div>
+            </div>
+            <div id="listaSetups" class="setups-grid"></div>
+        </section>
+
+        <!-- VENDAS — ORDERS STYLE -->
+        <section id="secVendas" style="display:none">
+            <div class="sec-header">
+                <h2 class="sec-titulo">Vendas</h2>
+                <button class="btn btn-purple" id="btnNovaVenda" onclick="toggleFormVenda()">+ Nova Venda</button>
+            </div>
+
+            <div class="card" id="formVendaCard" style="display:none">
+                <h3>Monte a Venda</h3>
+
+                <div class="form-grid" style="margin-bottom:14px">
+                    <div class="form-group" style="position:relative">
+                        <label>Cliente *</label>
+                        <input type="hidden" id="vClienteId">
+                        <input type="text" id="vClienteBusca" placeholder="Digite o nome do cliente..." autocomplete="off" oninput="filtrarClienteVenda()" onfocus="filtrarClienteVenda()">
+                        <div id="vClienteSugestoes" class="autocomplete-list"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Adicionar Setup Completo</label>
+                        <div style="display:flex;gap:8px">
+                            <select id="vSetup" style="flex:1"><option value="">— Selecione um setup —</option></select>
+                            <button class="btn btn-outline btn-sm" onclick="adicionarSetupNaVenda()">Adicionar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MONTE SEU PC -->
+                <div class="pc-cat-bar" id="pcCatBar"></div>
+                <div class="pc-search">
+                    <div class="search-input-wrap">
+                        <span class="search-icon">🔎</span>
+                        <input type="text" id="pcBusca" placeholder="Buscar produto por nome..." oninput="renderPcProdutos()">
+                    </div>
+                </div>
+
+                <div class="pc-builder">
+                    <div class="pc-prod-grid" id="pcProdGrid"></div>
+
+                    <div class="pc-cart">
+                        <h3>🛒 Itens da Venda</h3>
+                        <div id="pcCartItems"><p class="pc-cart-empty">Nenhum item adicionado</p></div>
+                        <div class="pc-cart-total"><span>Total</span><span id="vendaTotal">R$ 0,00</span></div>
+                        <div class="form-actions"><button class="btn btn-purple btn-full" onclick="finalizarVenda()">Finalizar Venda</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="orders-tabs" id="vendaTabs">
+                <button class="order-tab active" onclick="filtrarVendas('all',this)">Todas <span class="order-tab-count" id="tabCountAll">0</span></button>
+                <button class="order-tab" onclick="filtrarVendas('today',this)">Hoje <span class="order-tab-count" id="tabCountToday">0</span></button>
+                <button class="order-tab" onclick="filtrarVendas('month',this)">Este mês <span class="order-tab-count" id="tabCountMonth">0</span></button>
+            </div>
+            <div id="listaVendas"></div>
+        </section>
+
+        <!-- CLIENTES -->
+        <section id="secClientes" style="display:none">
+            <div class="sec-header">
+                <h2 class="sec-titulo">Clientes</h2>
+                <button class="btn btn-purple" id="btnNovoCliente" onclick="toggleFormCliente()">+ Novo Cliente</button>
+            </div>
+            <div class="card" id="formClienteCard" style="display:none">
+                <h3 id="formClienteTitulo">Novo Cliente</h3>
+                <input type="hidden" id="cId">
+                <div class="form-grid">
+                    <div class="form-group"><label>Nome *</label><input type="text" id="cNome" placeholder="Nome completo"></div>
+                    <div class="form-group"><label>E-mail</label><input type="email" id="cEmail" placeholder="email@exemplo.com"></div>
+                    <div class="form-group"><label>Telefone</label><input type="text" id="cTel" placeholder="(00) 00000-0000"></div>
+                    <div class="form-group"><label>CEP</label><input type="text" id="cCep" placeholder="00000-000"></div>
+                    <div class="form-group col-span-2"><label>Endereço</label><input type="text" id="cEndereco" placeholder="Rua, número, bairro"></div>
+                    <div class="form-group"><label>Cidade</label><input type="text" id="cCidade" placeholder="Cidade"></div>
+                    <div class="form-group"><label>Estado (UF)</label><input type="text" id="cEstado" placeholder="Ex.: SE" maxlength="2"></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-purple" onclick="salvarCliente()">Salvar</button><button class="btn btn-ghost" onclick="limparCliente()">Limpar</button></div>
+            </div>
+            <div class="table-wrap">
+                <div class="table-toolbar">
+                    <div class="table-title">Gerenciar Clientes</div>
+                    <div class="table-actions">
+                        <div class="search-input-wrap"><span class="search-icon">🔎</span><input type="text" id="buscaClienteNome" placeholder="Buscar cliente..." oninput="filtrarClientes()"></div>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>Cliente</th><th>E-mail</th><th>Telefone</th><th>Localização</th><th>Cadastro</th><th>Ação</th></tr></thead>
+                    <tbody id="tbClientes"><tr><td colspan="6" class="empty-td">Carregando...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FORNECEDORES -->
+        <section id="secFornecedores" style="display:none">
+            <div class="sec-header">
+                <h2 class="sec-titulo">Fornecedores</h2>
+                <button class="btn btn-purple" id="btnNovoFornecedor" onclick="toggleFormFornecedor()">+ Novo Fornecedor</button>
+            </div>
+            <div class="card" id="formFornCard" style="display:none">
+                <h3 id="formFornTitulo">Novo Fornecedor</h3>
+                <input type="hidden" id="fId">
+                <div class="form-grid">
+                    <div class="form-group"><label>Nome *</label><input type="text" id="fNome" placeholder="Nome da empresa"></div>
+                    <div class="form-group"><label>CNPJ</label><input type="text" id="fCnpj" placeholder="00.000.000/0000-00"></div>
+                    <div class="form-group"><label>E-mail</label><input type="email" id="fEmail" placeholder="contato@empresa.com"></div>
+                    <div class="form-group"><label>Telefone</label><input type="text" id="fTel" placeholder="(00) 00000-0000"></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-purple" onclick="salvarFornecedor()">Salvar</button><button class="btn btn-ghost" onclick="limparFornecedor()">Limpar</button></div>
+            </div>
+            <div class="table-wrap">
+                <div class="table-toolbar">
+                    <div class="table-title">Gerenciar Fornecedores</div>
+                    <div class="table-actions">
+                        <div class="search-input-wrap"><span class="search-icon">🔎</span><input type="text" id="buscaFornNome" placeholder="Buscar fornecedor..." oninput="filtrarFornecedores()"></div>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>Fornecedor</th><th>CNPJ</th><th>E-mail</th><th>Telefone</th><th>Situação</th><th>Ação</th></tr></thead>
+                    <tbody id="tbFornecedores"><tr><td colspan="6" class="empty-td">Carregando...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- USUÁRIOS -->
+        <section id="secUsuarios" style="display:none">
+            <div class="sec-header">
+                <h2 class="sec-titulo">Usuários</h2>
+                <button class="btn btn-purple" id="btnNovoUsuario" onclick="toggleFormUsuario()">+ Novo Usuário</button>
+            </div>
+            <div class="card" id="formUsuCard" style="display:none">
+                <h3 id="formUsuTitulo">Novo Usuário</h3>
+                <input type="hidden" id="uId">
+                <div class="form-grid">
+                    <div class="form-group"><label>Nome *</label><input type="text" id="uNome" placeholder="Nome completo"></div>
+                    <div class="form-group"><label>E-mail *</label><input type="email" id="uEmail" placeholder="email@nexus.com"></div>
+                    <div class="form-group"><label>Senha</label><input type="password" id="uSenha" placeholder="Mínimo 8 caracteres"></div>
+                    <div class="form-group"><label>Perfil</label><select id="uRole"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-purple" onclick="salvarUsuario()">Salvar</button><button class="btn btn-ghost" onclick="limparUsuario()">Limpar</button></div>
+            </div>
+            <div class="table-wrap">
+                <div class="table-toolbar">
+                    <div class="table-title">Gerenciar Usuários</div>
+                    <div class="table-actions">
+                        <div class="search-input-wrap"><span class="search-icon">🔎</span><input type="text" id="buscaUsuNome" placeholder="Buscar usuário..." oninput="filtrarUsuarios()"></div>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>Usuário</th><th>E-mail</th><th>Permissão</th><th>Situação</th><th>Ação</th></tr></thead>
+                    <tbody id="tbUsuarios"><tr><td colspan="5" class="empty-td">Carregando...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR PRODUTO -->
+<div class="modal-overlay" id="modalProduto">
+    <div class="modal-box">
+        <h3 id="modalProdTitulo">Editando Produto</h3>
+        <input type="hidden" id="mpId">
+        <div class="form-grid-3">
+            <div class="form-group"><label>Nome *</label><input type="text" id="mpNome"></div>
+            <div class="form-group"><label>Marca</label><input type="text" id="mpMarca"></div>
+            <div class="form-group"><label>Categoria *</label>
+                <select id="mpCat">
+                    <option value="">— Selecione —</option>
+                    <option value="Processador">Processador</option>
+                    <option value="Placa-mãe">Placa-mãe</option>
+                    <option value="Memória RAM">Memória RAM</option>
+                    <option value="Placa de Vídeo">Placa de Vídeo</option>
+                    <option value="Armazenamento">Armazenamento</option>
+                    <option value="Fonte">Fonte</option>
+                    <option value="Gabinete">Gabinete</option>
+                    <option value="Refrigeração">Refrigeração</option>
+                    <option value="Periféricos e Acessórios">Periféricos e Acessórios</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Preço (R$) *</label><input type="number" id="mpPreco" min="0.01" step="0.01"></div>
+            <div class="form-group"><label>Quantidade *</label><input type="number" id="mpQtd" min="0"></div>
+            <div class="form-group"><label>Fornecedor</label><select id="mpFornecedor"><option value="">— Nenhum —</option></select></div>
+            <div class="form-group col-span-2"><label>Descrição</label><input type="text" id="mpDesc"></div>
+        </div>
+        <div class="modal-acoes"><button class="btn btn-ghost" onclick="fecharModal('modalProduto')">Cancelar</button><button class="btn btn-purple" onclick="salvarEdicaoProduto()">Salvar</button></div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO -->
+<div class="modal-overlay" id="modalConfirm">
+    <div class="modal-box modal-sm">
+        <h3 id="confirmTitulo">Confirmar</h3>
+        <p id="confirmMsg"></p>
+        <div class="modal-acoes"><button class="btn btn-ghost" onclick="fecharModal('modalConfirm')">Cancelar</button><button class="btn btn-danger" id="confirmBtn">Confirmar</button></div>
+    </div>
+</div>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
